@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /login.html
+Allow: /assets/
+Allow: /css/
+Allow: /js/
+
+# Disallow private API endpoints and admin directories
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /temp_chunks/
+Disallow: /mnt/
+
+# Canonical Sitemap
+Sitemap: https://streamit.qzz.io/sitemap.xml

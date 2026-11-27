@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary Meta Tags -->
+    <title>StreamIt - Client-Side Web Video Player</title>
+    <meta name="title" content="StreamIt - Client-Side Web Video Player">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="description" content="Stream direct video URLs or local files, switch multi-channel audio tracks, and sync subtitles in your browser with StreamIt's client-side HTML5 theater player.">
+    <meta name="keywords" content="video player, HTML5 player, custom video controls, subtitle support, audio track switching, responsive video player">
+    <meta name="author" content="StreamIt">
+    <meta name="theme-color" content="#0a0b0e">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <link rel="alternate icon" type="image/png" href="/assets/images/favicon.png">
+    <link rel="apple-touch-icon" href="/assets/images/favicon.png">
+
+    <link rel="stylesheet" href="css/style.css?v=3.2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="main-portal-canvas" id="mainPortalCanvas">
+    <div class="app-container">
+        <!-- Top Navigation Bar with Branding & Sign In -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-badge-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="14.31" y1="8" x2="20.05" y2="17.94"></line>
+                        <line x1="9.69" y1="8" x2="21.17" y2="8"></line>
+                        <line x1="7.38" y1="12" x2="13.12" y2="2.06"></line>
+                        <line x1="9.69" y1="16" x2="3.95" y2="6.06"></line>
+                        <line x1="14.31" y1="16" x2="2.83" y2="16"></line>
+                        <line x1="16.62" y1="12" x2="10.88" y2="21.94"></line>
+                    </svg>
+                </div>
+                <div class="brand-title-wrap">
+                    <h1>StreamIt</h1>
+                </div>
+                <span class="header-tab-indicator" id="headerTabIndicator">Direct Stream</span>
+            </div>
+            <div class="header-actions">
+                <a href="/login.html" id="loginNavBtn" class="login-nav-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span>Sign In</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- PLAYER TAB (Direct URL stream & Local File Drop) -->
+        <div id="playerTab" class="tab-content active">
+            <section class="visitor-hero" id="visitorHero" aria-labelledby="visitorHeroTitle">
+                <div class="visitor-hero-grid">
+                    <div class="visitor-hero-copy">
+                        <div class="visitor-hero-eyebrow">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                            <span>In-Browser Theater Engine</span>
+                        </div>
+                        <h1 id="visitorHeroTitle" class="visitor-hero-headline">
+                            Stream any video directly in your browser.
+                        </h1>
+                        <p class="visitor-hero-description">
+                            Direct link and local file playback with client-side container demuxing, multi-track audio switching, and millisecond subtitle calibration — zero software installation required.
+                        </p>
+                        <div class="visitor-hero-formats">
+                            <span class="format-label">Supported Formats:</span>
+                            <span class="format-badge">MKV</span>
+                            <span class="format-badge">MP4</span>
+                            <span class="format-badge">WebM</span>
+                            <span class="format-badge">HLS</span>
+                            <span class="format-badge">4K HDR</span>
+                        </div>
+                    </div>
+
+                    <div class="visitor-hero-stage" aria-label="Interactive theater preview">
+                        <div class="hero-mockup-frame">
+                            <div class="hero-mockup-header">
+                                <div class="mockup-dots">
+                                    <span></span><span></span><span></span>
+                                </div>
+                                <span class="mockup-title">sample_stream.mp4</span>
+                                <span class="mockup-pill-live">CLIENT DEMUX</span>
+                            </div>
+                            <div class="hero-mockup-screen">
+                                <div class="mockup-screen-ambient"></div>
+                                <div class="mockup-player-center">
+                                    <button type="button" class="mockup-play-trigger" id="mockupPlayTrigger" aria-label="Focus streaming input">
+                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                            <polygon points="5 3 19 12 5 21 5 3"/>
+                                        </svg>
+                                    </button>
+                                    <span class="mockup-screen-caption">Click to stream URL</span>
+                                </div>
+                                <div class="mockup-features-overlay">
+                                    <div class="mockup-chip-row">
+                                        <button type="button" class="hero-demo-chip active" id="heroDemoAudioChip" title="Click to cycle audio track demo">
+                                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                                            </svg>
+                                            <span id="heroDemoAudioLabel">Audio: English 5.1</span>
+                                        </button>
+                                        <button type="button" class="hero-demo-chip" id="heroDemoSubChip" title="Click to toggle subtitle offset calibration">
+                                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2">
+                                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                                <line x1="6" y1="15" x2="10" y2="15"/>
+                                                <line x1="14" y1="15" x2="18" y2="15"/>
+                                            </svg>
+                                            <span id="heroDemoSubLabel">Subs: ±0.5s Sync</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Single Master Action Bar: URL Stream & Local File Option -->
+                <div class="compact-stream-capsule" id="compactStreamCapsule">
+                    <div class="capsule-input-wrap">
+                        <svg class="capsule-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                        <input type="text" id="videoUrlInput" placeholder="Enter direct video URL (MP4, WebM, HLS)..." autocomplete="off" spellcheck="false">
+                        <button type="button" id="clearUrlBtn" class="clear-input-btn" title="Clear URL" style="display:none;" aria-label="Clear URL">&times;</button>
+                    </div>
+                    <div class="capsule-actions-row">
+                        <label for="localVideoFile" class="capsule-file-btn" id="fileDropZone" title="Choose local video file">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <span>Open File</span>
+                            <input type="file" id="localVideoFile" accept="video/*,.mkv,.mp4,.webm,.mov,.avi,.ts" style="display:none">
+                        </label>
+                        <button id="loadButton" class="capsule-stream-btn" title="Stream video">
+                            <span class="btn-text">Stream</span>
+                            <span class="btn-spinner" style="display:none;">
+                                <svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                                </svg>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Video Title Bar & Player Section -->
+        <div id="videoStageWrap" class="video-stage-wrap" style="display:none;">
+            <div id="videoTitleBar" class="video-title-bar" style="display:none;">
+                <div class="video-title-left">
+                    <svg class="title-film-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/>
+                        <line x1="7" y1="2" x2="7" y2="22"/>
+                        <line x1="17" y1="2" x2="17" y2="22"/>
+                        <line x1="2" y1="12" x2="22" y2="12"/>
+                    </svg>
+                    <div class="title-text-wrap">
+                        <span id="videoTitle" class="video-title-text">Video</span>
+                    </div>
+                    <div id="videoTitleBadges" class="video-title-badges"></div>
+                </div>
+                <div class="video-title-actions">
+                    <button type="button" id="directDownloadBtn" class="download-btn-compact" onclick="downloadVideo()" title="Download Video">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span>Download</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="player-container" id="mainPlayerContainer">
+                <video id="videoPlayer" playsinline preload="metadata"></video>
+                <div class="status-overlay" id="statusOverlay">Ready</div>
+            </div>
+        </div>
+
+        <!-- Unified Control Panel: Audio -->
+        <div class="control-panel">
+            <div class="media-section" id="audioSection" style="display:none;">
+                <div class="media-section-header">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                    </svg>
+                    <span>Audio Tracks</span>
+                    <span class="track-count-badge" id="audioTrackCount"></span>
+                </div>
+                <div class="track-pills" id="audioTrackList"></div>
+                <div class="browser-notice" id="audioBrowserNotice" style="display:none;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                    <div class="notice-content">
+                        <span>Chromium browsers disable audio track switching by default.</span>
+                        <details class="flag-details">
+                            <summary>How to enable</summary>
+                            <ol>
+                                <li>Type <code>edge://flags/</code> (or <code>chrome://flags</code> / <code>brave://flags</code>) in your address bar.</li>
+                                <li>Search for <strong>enable-experimental-web-platform-features</strong>.</li>
+                                <li>Set it to <strong>Enabled</strong> and relaunch your browser.</li>
+                            </ol>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden subtitle file input fallback -->
+        <input type="file" id="subtitleFileHidden" accept=".vtt,.srt" style="display:none">
+
+        <!-- Footer / How to Use & Legal Disclaimer -->
+        <footer class="portal-footer" id="portalFooter">
+            <div class="how-to-accordion" id="howToAccordion">
+                <button type="button" class="how-to-header" id="howToHeader" aria-expanded="false">
+                    <div class="how-to-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                        <span>How to use &amp; Browser Setup</span>
+                    </div>
+                    <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+                <div class="how-to-body" id="howToBody" style="display: none;">
+                    <div class="how-to-grid">
+                        <div class="how-to-col">
+                            <h4>Direct Playback</h4>
+                            <ol>
+                                <li>Paste a CORS-enabled direct video link (MP4, WebM, HLS) or choose a local file.</li>
+                                <li>Click <strong>Stream</strong> to load instant browser playback.</li>
+                                <li>Switch audio channels or upload local <code>.srt</code> / <code>.vtt</code> subtitles seamlessly.</li>
+                            </ol>
+                        </div>
+                        <div class="how-to-col">
+                            <h4>Multi-Audio Track Support (Chromium)</h4>
+                            <p class="chrome-flag-tip">Chromium browsers disable HTML5 audio track switching by default. To unlock multi-language tracks:</p>
+                            <ol>
+                                <li>Navigate to <code>chrome://flags</code> (or <code>edge://flags</code> / <code>brave://flags</code>).</li>
+                                <li>Search for <strong>enable-experimental-web-platform-features</strong>.</li>
+                                <li>Set to <strong>Enabled</strong> and relaunch your browser.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="disclaimer">
+                <svg class="disclaimer-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <p><strong>Legal Notice:</strong> This website is a client-side HTML5 video player demonstration tool. It does not host, store, or provide any media content. Users are solely responsible for ensuring they have the legal right to play any content accessed through this player.</p>
+            </div>
+        </footer>
+    </div>
+    </div>
+
+    <!-- FULL-TAB & FULLSCREEN THEATER WATCH STAGE -->
+    <div id="hotstarWatchStage" class="hotstar-watch-stage" style="display:none;">
+        <div class="hotstar-video-surface" id="hotstarVideoSurface">
+            <div id="hotstarBufferingSpinner" class="hotstar-buffering-overlay" style="display:none;">
+                <div class="hotstar-spinner-ring"></div>
+            </div>
+        </div>
+
+        <div id="customSubtitleOverlay" class="custom-subtitle-overlay" aria-live="polite"></div>
+
+        <div class="hotstar-vignette-top"></div>
+        <div class="hotstar-vignette-bottom"></div>
+
+        <header class="hotstar-top-bar" id="hotstarTopBar">
+            <div class="hotstar-top-left">
+                <button type="button" id="watchBackBtn" class="hotstar-icon-btn watch-back-btn" title="Exit Theater (Esc)" aria-label="Back">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+                <div class="hotstar-title-stack">
+                    <h2 id="watchMovieTitle" class="hotstar-main-title">Video Stream</h2>
+                    <div class="hotstar-badges-row">
+                        <span id="watchQualityBadge" class="hotstar-badge">HD</span>
+                        <span id="watchYearBadge" class="hotstar-badge-subtle">Direct</span>
+                        <span id="watchGenreBadge" class="hotstar-badge-subtle">HTML5</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hotstar-top-right">
+                <div class="glass-control-wrap">
+                    <button type="button" id="watchAudioBtn" class="hotstar-pill-btn" title="Audio Language">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                        <span id="watchAudioText">Audio</span>
+                    </button>
+                    <div class="glass-popup-menu" id="watchAudioMenu" style="display:none;">
+                        <div class="glass-popup-header"><span>AUDIO TRACKS</span></div>
+                        <div class="glass-popup-list" id="popupAudioList"></div>
+                    </div>
+                </div>
+
+                <div class="glass-control-wrap">
+                    <button type="button" id="watchSubsBtn" class="hotstar-pill-btn" title="Subtitles">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="4" width="20" height="15" rx="2" ry="2"/>
+                            <line x1="6" y1="10" x2="8" y2="10"/>
+                            <line x1="10" y1="10" x2="18" y2="10"/>
+                            <line x1="6" y1="14" x2="14" y2="14"/>
+                        </svg>
+                        <span id="watchSubsText">Subtitles</span>
+                    </button>
+                    <div class="glass-popup-menu subs-popup" id="watchSubsMenu" style="display:none;">
+                        <div class="subs-tabs-nav">
+                            <button type="button" class="subs-tab-btn active" data-subtab="tracks">Tracks</button>
+                            <button type="button" class="subs-tab-btn" data-subtab="appearance">Appearance &amp; Sync</button>
+                        </div>
+
+                        <div class="subs-tab-panel active" id="subsPanelTracks">
+                            <div class="glass-popup-list" id="popupSubtitleList"></div>
+                        </div>
+
+                        <div class="subs-tab-panel" id="subsPanelAppearance" style="display:none;">
+                            <div class="sub-settings-section">
+                                <div class="sub-setting-row">
+                                    <span class="sub-setting-label">Text Size</span>
+                                    <div class="sub-segmented-control" id="subSizeControl">
+                                        <button type="button" class="sub-seg-btn" data-size="sm">Small</button>
+                                        <button type="button" class="sub-seg-btn active" data-size="md">Medium</button>
+                                        <button type="button" class="sub-seg-btn" data-size="lg">Large</button>
+                                    </div>
+                                </div>
+
+                                <div class="sub-setting-row">
+                                    <span class="sub-setting-label">Color</span>
+                                    <div class="sub-color-swatches" id="subColorControl">
+                                        <button type="button" class="color-swatch active" data-color="#ffffff" style="background:#ffffff;" title="White"></button>
+                                        <button type="button" class="color-swatch" data-color="#facc15" style="background:#facc15;" title="Yellow"></button>
+                                        <button type="button" class="color-swatch" data-color="#38bdf8" style="background:#38bdf8;" title="Cyan"></button>
+                                    </div>
+                                </div>
+
+                                <div class="sub-setting-row">
+                                    <span class="sub-setting-label">Sync Offset</span>
+                                    <div class="sub-sync-control">
+                                        <button type="button" id="subSyncCoarseMinusBtn" class="sub-sync-btn" title="-5s">-5s</button>
+                                        <button type="button" id="subSyncMinusBtn" class="sub-sync-btn" title="-0.5s">-0.5s</button>
+                                        <span id="subSyncValue" class="sub-sync-disp" title="Click to reset" style="cursor:pointer;">0.0s</span>
+                                        <button type="button" id="subSyncPlusBtn" class="sub-sync-btn" title="+0.5s">+0.5s</button>
+                                        <button type="button" id="subSyncCoarsePlusBtn" class="sub-sync-btn" title="+5s">+5s</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="hotstar-center-hud" id="hotstarCenterHud">
+            <div class="hotstar-seek-ripple left" id="seekRippleLeft">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+                    <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
+                </svg>
+                <span>-10s</span>
+            </div>
+            <div class="hotstar-seek-ripple right" id="seekRippleRight">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+                    <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
+                </svg>
+                <span>+10s</span>
+            </div>
+        </div>
+
+        <footer class="hotstar-bottom-bar" id="hotstarBottomBar">
+            <div class="hotstar-scrubber-container" id="hotstarScrubber">
+                <div class="hotstar-scrubber-rail" id="hotstarScrubRail">
+                    <div class="hotstar-scrubber-buffered" id="hotstarBufferedBar"></div>
+                    <div class="hotstar-scrubber-played" id="hotstarPlayedBar"></div>
+                    <div class="hotstar-scrubber-thumb" id="hotstarThumb"></div>
+                </div>
+                <div class="hotstar-scrub-tooltip" id="hotstarScrubTooltip">00:00</div>
+                <div class="hotstar-remaining-time" id="hotstarTimeRemaining">00:00</div>
+            </div>
+
+            <div class="hotstar-actions-row">
+                <div class="hotstar-actions-left">
+                    <button type="button" id="watchRewind10Btn" class="hotstar-icon-btn skip-btn" title="Rewind 10s (Left Arrow)">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                            <text x="12" y="15.5" font-size="7" font-weight="800" font-family="-apple-system, sans-serif" fill="currentColor" stroke="none" text-anchor="middle">10</text>
+                        </svg>
+                    </button>
+
+                    <button type="button" id="watchPlayPauseBtn" class="hotstar-icon-btn main-play-btn" title="Play/Pause (Space)">
+                        <svg id="watchPlayIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><polygon points="6 4 19 12 6 20 6 4"/></svg>
+                        <svg id="watchPauseIcon" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    </button>
+
+                    <button type="button" id="watchForward10Btn" class="hotstar-icon-btn skip-btn" title="Forward 10s (Right Arrow)">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                            <text x="12" y="15.5" font-size="7" font-weight="800" font-family="-apple-system, sans-serif" fill="currentColor" stroke="none" text-anchor="middle">10</text>
+                        </svg>
+                    </button>
+
+                    <div class="hotstar-volume-group">
+                        <button type="button" id="watchMuteBtn" class="hotstar-icon-btn" title="Mute (M)">
+                            <svg id="watchVolHighIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                            <svg id="watchVolMutedIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="display:none;"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                        </button>
+                        <div class="hotstar-volume-slider-wrap">
+                            <input type="range" id="watchVolumeSlider" min="0" max="1" step="0.05" value="1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hotstar-actions-right">
+                    <button type="button" id="watchSpeedBtn" class="hotstar-speed-btn" title="Playback Speed">1x</button>
+                    <button type="button" id="watchDownloadBtn" class="hotstar-icon-btn" title="Download Video" onclick="downloadVideo()">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                    </button>
+                    <button type="button" id="watchAspectBtn" class="hotstar-icon-btn" title="Fit to Screen / Fill Screen">
+                        <svg id="watchAspectFitIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <path d="M8 12h8m-2-2l2 2-2 2m-4-4l-2 2 2 2"/>
+                        </svg>
+                        <svg id="watchAspectFillIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                            <rect x="2" y="5" width="20" height="14" rx="2"/>
+                            <path d="M12 8v8m-2-2l2 2 2-2m-4-4l2-2 2 2"/>
+                        </svg>
+                    </button>
+                    <button type="button" id="watchFullscreenBtn" class="hotstar-icon-btn" title="Fullscreen (F)">
+                        <svg id="watchEnterFsIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events: none;">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                        <svg id="watchExitFsIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" style="display:none; pointer-events: none;">
+                            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </footer>
+
+        <div class="hotstar-drawer-scrim" id="hotstarDrawerScrim" style="display:none;"></div>
+
+        <aside class="hotstar-drawer-panel" id="hotstarDrawerPanel" style="display:none;">
+            <div class="hotstar-drawer-header">
+                <h3>Audio &amp; Subtitles</h3>
+                <button type="button" id="watchCloseDrawerBtn" class="hotstar-drawer-close" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="hotstar-drawer-content">
+                <div class="hotstar-drawer-column">
+                    <span class="drawer-col-title">AUDIO</span>
+                    <div class="drawer-track-list" id="drawerAudioTrackList"></div>
+                </div>
+
+                <div class="hotstar-drawer-column">
+                    <span class="drawer-col-title">SUBTITLES</span>
+                    <div class="drawer-track-list" id="drawerSubtitleList"></div>
+
+                    <div class="drawer-sub-tools">
+                        <div class="drawer-online-subs">
+                            <span class="drawer-tool-label">LOAD SUBTITLE URL</span>
+                            <div class="drawer-url-row">
+                                <input type="text" id="drawerSubUrlInput" class="drawer-sub-url-input" placeholder="Paste CORS-enabled .vtt or .srt URL..." autocomplete="off">
+                                <button type="button" id="drawerFetchSubUrlBtn" class="drawer-fetch-btn">Load</button>
+                            </div>
+                        </div>
+
+                        <button type="button" id="drawerUploadSubBtn" class="drawer-tool-btn" style="margin-top: 0.85rem;">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            <span>Upload Subtitle (.srt, .vtt)</span>
+                        </button>
+                        <input type="file" id="drawerSubFileInput" accept=".srt,.vtt" style="display:none;">
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="streamitToastContainer" class="streamit-toast-container" aria-live="polite"></div>
+
+    <script src="js/mp4box.all.js"></script>
+    <script src="js/player.js?v=3.2"></script>
+</body>
+</html>

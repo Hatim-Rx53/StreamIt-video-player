@@ -208,6 +208,26 @@
             line-height: 1.4;
         }
 
+        .static-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.55rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 0.65rem 0.8rem;
+            margin-bottom: 1.2rem;
+            font-size: 0.78rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        .static-notice svg {
+            flex-shrink: 0;
+            margin-top: 1px;
+            color: var(--text-muted);
+        }
+
         /* Form Controls */
         .form-group {
             margin-bottom: 1.15rem;
@@ -451,6 +471,15 @@
             <div class="card-header">
                 <h1>Sign In</h1>
                 <p>Welcome back. Stream your movies, series, and personal media in stunning high-definition.</p>
+            </div>
+
+            <div class="static-notice" role="note">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span><strong>Static UI Preview:</strong> Authentication and personal media libraries require the private backend server.</span>
             </div>
 
             <form id="studioLoginForm">
